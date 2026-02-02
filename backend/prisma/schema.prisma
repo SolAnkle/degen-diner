@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Player {
+  id            String       @id @default(uuid())
+  wallet        String       @unique
+  createdAt     DateTime     @default(now())
+  lastLogin     DateTime     @default(now())
+  totalEarnings Float        @default(0)
+  stakedAmount  Float        @default(0)
+  restaurants   Restaurant[]
+
+  @@index([wallet])
+}
+
+model Restaurant {
+  id           String         @id @default(uuid())
+  nftMint      String?        @unique
+  ownerId      String
+  owner        Player         @relation(fields: [ownerId], references: [id])
+  type         String         // food_truck, diner, chain, franchise
+  level        Int            @default(1)
+  kitchenSpeed Int            @default(1)
+  menuItems    Int            @default(1)
+  staffCount   Int            @default(1)
+  lastClaim    DateTime       @default(now())
+  createdAt    DateTime       @default(now())
+
+  @@index([ownerId])
+  @@index([type])
+}
+
+model LeaderboardEntry {
+  id       String @id @default(uuid())
+  wallet   String
+  period   String // "weekly-2024-01-W01"
+  earnings Float
+  rank     Int
+
+  @@unique([wallet, period])
+  @@index([period, rank])
+}
+
+model Achievement {
+  id          String   @id @default(uuid())
+  wallet      String
+  achievement String
+  unlockedAt  DateTime @default(now())
+
+  @@unique([wallet, achievement])
+  @@index([wallet])
+}
